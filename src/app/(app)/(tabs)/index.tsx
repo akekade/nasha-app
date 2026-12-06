@@ -69,7 +69,7 @@ export default function HomeScreen() {
   };
 
   return (
-    <Screen onRefresh={refresh} refreshing={refreshing}>
+    <Screen onRefresh={refresh} refreshing={refreshing} edges={['top']}>
       <Card>
         <View style={styles.headerRow}>
           <View style={styles.flex}>
@@ -110,7 +110,7 @@ export default function HomeScreen() {
           </View>
           <View style={styles.flex}>
             <Button
-              title="Add to schedule"
+              title="Add event"
               variant="secondary"
               icon="add"
               onPress={() => router.push('/schedule/edit')}

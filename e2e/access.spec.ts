@@ -1,9 +1,7 @@
-import { expect, test } from '@playwright/test';
+import { button, expect, openTab, SEEDED, test, visible } from './helpers';
 
-import { openTab, SEEDED, signInAs, visible } from './helpers';
-
-test("a dancer sees only their own team's schedule and alerts", async ({ browser }) => {
-  const page = await signInAs(browser, SEEDED.dancerLaya);
+test("a dancer sees only their own team's schedule and alerts", async ({ signInAs }) => {
+  const page = await signInAs(SEEDED.dancerLaya);
 
   await openTab(page, 'Schedule');
   await expect(visible(page, 'Tech rehearsal: Team Laya')).toBeVisible();
@@ -17,8 +15,8 @@ test("a dancer sees only their own team's schedule and alerts", async ({ browser
   await expect(page.getByText('Captains: bring your music files', { exact: true })).toHaveCount(0);
 });
 
-test('a dancer sees a moved rehearsal and acknowledges the urgent alert', async ({ browser }) => {
-  const page = await signInAs(browser, SEEDED.dancerTarang);
+test('a dancer sees a moved rehearsal and acknowledges the urgent alert', async ({ signInAs }) => {
+  const page = await signInAs(SEEDED.dancerTarang);
 
   await openTab(page, 'Schedule');
   await expect(visible(page, 'Moved from 11:00 AM')).toBeVisible();
@@ -27,16 +25,12 @@ test('a dancer sees a moved rehearsal and acknowledges the urgent alert', async 
   await page.goBack();
 
   await openTab(page, 'Alerts');
-  await page
-    .getByRole('button', { name: 'Got it', exact: true })
-    .filter({ visible: true })
-    .first()
-    .click();
+  await button(page, 'Got it').click();
   await expect(visible(page, 'Acknowledged')).toBeVisible();
 });
 
-test('the captain sees captain-only content and the team invite code', async ({ browser }) => {
-  const page = await signInAs(browser, SEEDED.captain);
+test('the captain sees captain-only content and the team invite code', async ({ signInAs }) => {
+  const page = await signInAs(SEEDED.captain);
 
   await openTab(page, 'Schedule');
   await expect(visible(page, 'Captains meeting')).toBeVisible();

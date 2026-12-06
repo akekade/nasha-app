@@ -33,9 +33,11 @@ export function ScheduleItemRow({
       accessibilityLabel={`${item.title}, ${formatTimeRange(item.starts_at, item.ends_at, timeZone)}`}>
       <View style={styles.row}>
         <View style={styles.time}>
-          <Text variant="subheading">{formatTime(item.starts_at, timeZone)}</Text>
+          <Text variant="body" style={styles.startTime} numberOfLines={1}>
+            {formatTime(item.starts_at, timeZone)}
+          </Text>
           {item.ends_at ? (
-            <Text variant="caption" color="textMuted">
+            <Text variant="caption" color="textMuted" numberOfLines={1}>
               to {formatTime(item.ends_at, timeZone)}
             </Text>
           ) : null}
@@ -74,8 +76,9 @@ export function ScheduleItemRow({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: spacing.lg },
-  time: { width: 78 },
+  row: { flexDirection: 'row', gap: spacing.md },
+  time: { width: 88 },
+  startTime: { fontWeight: '700' },
   body: { flex: 1, gap: spacing.xs },
   meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginTop: spacing.xs },

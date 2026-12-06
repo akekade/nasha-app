@@ -1,6 +1,4 @@
-import { test } from '@playwright/test';
-
-import { openTab, SEEDED, signInAs } from './helpers';
+import { openTab, SEEDED, test, visible } from './helpers';
 
 // Not assertions: a visual tour of every tab, light and dark, for review in CI artifacts.
 for (const scheme of ['light', 'dark'] as const) {
@@ -8,23 +6,22 @@ for (const scheme of ['light', 'dark'] as const) {
     ['dancer', SEEDED.dancerTarang],
     ['director', SEEDED.director],
   ] as const) {
-    test(`screenshots: ${who} (${scheme})`, async ({ browser }, testInfo) => {
-      const page = await signInAs(browser, email, scheme);
+    test(`screenshots: ${who} (${scheme})`, async ({ signInAs }, testInfo) => {
+      const page = await signInAs(email, scheme);
+      const shot = (name: string) =>
+        page.screenshot({
+          path: testInfo.outputPath(`${who}-${scheme}-${name}.png`),
+          fullPage: true,
+        });
       for (const tab of ['Home', 'Schedule', 'Alerts', 'Info', 'Team'] as const) {
         await openTab(page, tab);
         await page.waitForTimeout(800);
-        await page.screenshot({
-          path: testInfo.outputPath(`${who}-${scheme}-${tab.toLowerCase()}.png`),
-          fullPage: true,
-        });
+        await shot(tab.toLowerCase());
       }
       await openTab(page, 'Info');
-      await page.getByText('Competition day workflow').click();
+      await visible(page, 'Competition day workflow').click();
       await page.waitForTimeout(500);
-      await page.screenshot({
-        path: testInfo.outputPath(`${who}-${scheme}-info-page.png`),
-        fullPage: true,
-      });
+      await shot('info-page');
     });
   }
 }

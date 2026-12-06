@@ -1,10 +1,17 @@
-import { expect, type Browser, type Locator, type Page } from '@playwright/test';
+import {
+  test as base,
+  expect,
+  type Browser,
+  type BrowserContext,
+  type Locator,
+  type Page,
+} from '@playwright/test';
 
 const MAILPIT = 'http://127.0.0.1:54324';
 
 type MailpitMessage = { ID: string; Created: string; To: { Address: string }[] };
 
-/** Polls the local Mailpit inbox for the newest sign-in code sent to `email` after `since`. */
+/** Polls the local Mailpit inbox for the newest sign-in code sent to exactly `email` after `since`. */
 async function readOtp(email: string, since: number): Promise<string> {
   const deadline = Date.now() + 20_000;
   while (Date.now() < deadline) {
@@ -13,6 +20,7 @@ async function readOtp(email: string, since: number): Promise<string> {
     );
     const { messages } = (await res.json()) as { messages: MailpitMessage[] };
     const fresh = messages
+      .filter((m) => m.To.some((t) => t.Address.toLowerCase() === email.toLowerCase()))
       .filter((m) => new Date(m.Created).getTime() >= since - 2_000)
       .sort((a, b) => b.Created.localeCompare(a.Created))[0];
     if (fresh) {
@@ -27,40 +35,82 @@ async function readOtp(email: string, since: number): Promise<string> {
   throw new Error(`No sign-in code arrived for ${email}`);
 }
 
+/**
+ * Elements a user can actually see and use. Inactive tabs and covered stack
+ * screens stay mounted on web but are marked inert, so they are excluded.
+ */
+export function usable(page: Page, locator: Locator): Locator {
+  return locator.and(page.locator(':not([inert] *)')).filter({ visible: true }).first();
+}
+
+export function visible(page: Page, text: string | RegExp, exact = true): Locator {
+  return usable(page, page.getByText(text, { exact }));
+}
+
+export function button(page: Page, name: string): Locator {
+  return usable(page, page.getByRole('button', { name, exact: true }));
+}
+
 export async function signIn(page: Page, email: string) {
   await page.goto('/');
   await page.getByLabel('Email', { exact: true }).fill(email);
   const since = Date.now();
-  await page.getByRole('button', { name: 'Email me a code', exact: true }).click();
-  await expect(page.getByText('We sent a 6-digit code')).toBeVisible();
+  await button(page, 'Email me a code').click();
+  await expect(visible(page, /^We sent a 6-digit code/, false)).toBeVisible();
   await page.getByLabel('Code', { exact: true }).fill(await readOtp(email, since));
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await button(page, 'Sign in').click();
 }
-
-/** Signs in a seeded member and waits for the Home tab. */
-export async function signInAs(
-  browser: Browser,
-  email: string,
-  colorScheme: 'light' | 'dark' = 'light',
-) {
-  const context = await browser.newContext({ ...browserContextDefaults, colorScheme });
-  const page = await context.newPage();
-  await signIn(page, email);
-  await expect(visible(page, /^Up next/)).toBeVisible();
-  return page;
-}
-
-const browserContextDefaults = {
-  viewport: { width: 390, height: 844 },
-  deviceScaleFactor: 2,
-  isMobile: true,
-  hasTouch: true,
-  baseURL: 'http://localhost:8081',
-};
 
 export async function openTab(page: Page, name: 'Home' | 'Schedule' | 'Alerts' | 'Info' | 'Team') {
-  await page.getByRole('tab', { name }).click();
+  await usable(page, page.getByRole('tab', { name, exact: true })).click();
 }
+
+type Scheme = 'light' | 'dark';
+
+async function newMobileContext(browser: Browser, colorScheme: Scheme): Promise<BrowserContext> {
+  return browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    colorScheme,
+    baseURL: 'http://localhost:8081',
+  });
+}
+
+/**
+ * `signInAs(email)` opens an isolated phone-sized browser for that person and
+ * waits for Home. `newPerson()` opens one that is not signed in. All are
+ * closed after the test.
+ */
+export const test = base.extend<{
+  signInAs: (email: string, scheme?: Scheme) => Promise<Page>;
+  newPerson: () => Promise<Page>;
+}>({
+  signInAs: async ({ browser }, use) => {
+    const contexts: BrowserContext[] = [];
+    await use(async (email, scheme = 'light') => {
+      const context = await newMobileContext(browser, scheme);
+      contexts.push(context);
+      const page = await context.newPage();
+      await signIn(page, email);
+      await expect(visible(page, /^Up next/, false)).toBeVisible();
+      return page;
+    });
+    await Promise.all(contexts.map((c) => c.close()));
+  },
+  newPerson: async ({ browser }, use) => {
+    const contexts: BrowserContext[] = [];
+    await use(async () => {
+      const context = await newMobileContext(browser, 'light');
+      contexts.push(context);
+      return context.newPage();
+    });
+    await Promise.all(contexts.map((c) => c.close()));
+  },
+});
+
+export { expect };
 
 export const SEEDED = {
   director: 'director@nasha.test',
@@ -70,8 +120,3 @@ export const SEEDED = {
   dancerTarang: 'dancer@nasha.test',
   dancerLaya: 'dancer2@nasha.test',
 };
-
-/** Visible text only: inactive tabs and stacked screens stay mounted (hidden) on web. */
-export function visible(page: Page, text: string | RegExp, exact = true): Locator {
-  return page.getByText(text, { exact }).filter({ visible: true }).first();
-}

@@ -51,18 +51,22 @@ function RootNavigator() {
   const signedIn = !!session;
   const hasCompetition = memberships.length > 0;
 
+  // Every guard names where to go when it fails, so a fresh sign-in always lands
+  // on Welcome (no competition yet) or Home, never on an arbitrary allowed route.
+  const home = signedIn ? (hasCompetition ? '/' : '/welcome') : '/sign-in';
+
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={!signedIn}>
+      <Stack.Protected guard={!signedIn} redirectTo={home}>
         <Stack.Screen name="sign-in" />
       </Stack.Protected>
-      <Stack.Protected guard={signedIn && !hasCompetition}>
+      <Stack.Protected guard={signedIn && !hasCompetition} redirectTo={home}>
         <Stack.Screen name="welcome" />
       </Stack.Protected>
-      <Stack.Protected guard={signedIn && hasCompetition}>
+      <Stack.Protected guard={signedIn && hasCompetition} redirectTo={home}>
         <Stack.Screen name="(app)" />
       </Stack.Protected>
-      <Stack.Protected guard={signedIn}>
+      <Stack.Protected guard={signedIn} redirectTo={home}>
         <Stack.Screen
           name="join"
           options={{ presentation: 'modal', headerShown: true, title: 'Join a competition' }}
