@@ -99,16 +99,16 @@ update public.schedule_items
  where id = '44444444-4444-4444-8444-000000000003';
 select set_config('nasha.change_reason', '', false);
 
-insert into public.alerts (competition_id, title, body, severity, audience_roles, audience_team_ids, schedule_item_id, send_push) values
+insert into public.alerts (competition_id, title, body, severity, audience_roles, audience_team_ids, schedule_item_id, send_push, created_at) values
   ('22222222-2222-4222-8222-000000000001', 'Welcome to Nasha 2027!',
    'Check the Info tab for directions, parking and the competition-day workflow. Questions go to your liaison.',
-   'info', null, null, null, false),
+   'info', null, null, null, false, now() - interval '2 days'),
   ('22222222-2222-4222-8222-000000000001', 'Tarang tech moved to 12:00 PM',
    'Lighting rig reset after Team Laya''s run. Be in the wings at 11:50.', 'urgent',
-   null, '{33333333-3333-4333-8333-000000000001}', '44444444-4444-4444-8444-000000000003', false),
+   null, '{33333333-3333-4333-8333-000000000001}', '44444444-4444-4444-8444-000000000003', false, now() - interval '20 minutes'),
   ('22222222-2222-4222-8222-000000000001', 'Captains: bring your music files',
    'Bring a backup of your mix on a USB drive to the captains meeting.', 'important',
-   '{captain}', null, null, false);
+   '{captain}', null, null, false, now() - interval '3 hours');
 
 insert into public.info_pages (competition_id, category, title, body, sort_order, pinned) values
   ('22222222-2222-4222-8222-000000000001', 'directions', 'Getting to the venue',
