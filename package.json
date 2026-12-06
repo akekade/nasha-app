@@ -59,7 +59,7 @@
     "db:test": "supabase test db",
     "db:types": "supabase gen types typescript --local > src/lib/database.types.ts && prettier --write src/lib/database.types.ts",
     "web:build": "expo export --platform web",
-    "e2e": "playwright test"
+    "e2e": "supabase db reset && playwright test"
   },
   "private": true,
   "jest": {

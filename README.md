@@ -88,6 +88,8 @@ Alerts are pushed through Expo's push service:
 | `npm run e2e`                            | Playwright end-to-end tests against the web build and local Supabase (`npm run web:build` first) |
 | `deno test supabase/functions/send-push` | Edge Function unit tests                                                                         |
 
+`npm run e2e` resets the local database first, because the tests change the seeded data. The first time, install the browser and its system libraries with `npx playwright install --with-deps chromium`.
+
 CI runs all of these on every pull request and uploads screenshots of every tab (light and dark) as an artifact.
 
 ## Project layout
