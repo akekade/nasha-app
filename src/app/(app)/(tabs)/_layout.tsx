@@ -40,7 +40,13 @@ export default function TabsLayout() {
       }}>
       <Tabs.Screen
         name="index"
-        options={{ title: competition.name, tabBarLabel: 'Home', tabBarIcon: tabIcon('home') }}
+        // Home shows the competition card itself, so a header would repeat the name.
+        options={{
+          title: competition.name,
+          tabBarLabel: 'Home',
+          headerShown: false,
+          tabBarIcon: tabIcon('home'),
+        }}
       />
       <Tabs.Screen
         name="schedule"
