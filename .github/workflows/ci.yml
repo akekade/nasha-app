@@ -9,8 +9,8 @@ jobs:
   app:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -19,3 +19,29 @@ jobs:
       - run: npm run typecheck
       - run: npm run format:check
       - run: npm test -- --ci
+
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Start Supabase (database only)
+        run: npx supabase db start
+      - name: Apply migrations and seed
+        run: npx supabase db reset
+      - name: Run pgTAP tests
+        run: npx supabase test db
+      - name: Generated types are up to date
+        run: |
+          npm run db:types
+          git diff --exit-code src/lib/database.types.ts
+      - name: Upload generated types
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: database-types
+          path: src/lib/database.types.ts
