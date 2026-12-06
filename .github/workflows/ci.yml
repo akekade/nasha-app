@@ -45,3 +45,32 @@ jobs:
         with:
           name: database-types
           path: src/lib/database.types.ts
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Start Supabase (auth, realtime, mail)
+        run: npx supabase start
+      - name: Point the app at the local stack
+        run: |
+          npx supabase status -o env > supabase.env
+          set -a; . ./supabase.env; set +a
+          echo "EXPO_PUBLIC_SUPABASE_URL=$API_URL" > .env
+          echo "EXPO_PUBLIC_SUPABASE_ANON_KEY=${PUBLISHABLE_KEY:-$ANON_KEY}" >> .env
+      - run: npm run web:build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-results
+          path: |
+            test-results/
+            playwright-report/

@@ -31,7 +31,7 @@ export function InviteCodeCard({
           <Text variant="caption" color="textMuted">
             {label}
           </Text>
-          <Text variant="heading" selectable style={styles.code}>
+          <Text variant="heading" selectable style={styles.code} testID={`invite-code-${label}`}>
             {code.code}
           </Text>
         </View>
