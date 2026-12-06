@@ -571,6 +571,18 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      alert_push_tokens: {
+        Args: { p_alert_id: string };
+        Returns: {
+          token: string;
+        }[];
+      };
+      alert_recipients: {
+        Args: { p_alert_id: string };
+        Returns: {
+          user_id: string;
+        }[];
+      };
       can_see: {
         Args: {
           comp: string;
@@ -598,6 +610,7 @@ export type Database = {
       join_with_code: { Args: { p_code: string }; Returns: string };
       my_role: { Args: { comp: string }; Returns: Database['public']['Enums']['member_role'] };
       my_team: { Args: { comp: string }; Returns: string };
+      register_push_token: { Args: { p_platform: string; p_token: string }; Returns: undefined };
       reschedule_item: {
         Args: {
           p_alert_severity?: Database['public']['Enums']['alert_severity'];

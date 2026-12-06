@@ -8,15 +8,9 @@ import { Screen } from '@/components/Screen';
 import { Section } from '@/components/Section';
 import { ErrorState, Loading } from '@/components/States';
 import { Text } from '@/components/Text';
-import {
-  useContacts,
-  useInviteCodes,
-  useTeams,
-  useTeamNames,
-  type Contact,
-} from '@/features/teams/api';
+import { useContacts, useInviteCodes, useTeams, type Contact } from '@/features/teams/api';
 import { ContactCard } from '@/features/teams/ContactCard';
-import { InviteCodeCard, inviteLabel } from '@/features/teams/InviteCodeCard';
+import { InviteCodes } from '@/features/teams/InviteCodeCard';
 import { isStaffRole, ROLE_LABELS } from '@/lib/types';
 import { useUserId } from '@/providers/AuthProvider';
 import { useActive } from '@/providers/CompetitionProvider';
@@ -31,7 +25,6 @@ export default function TeamScreen() {
   const contacts = useContacts();
   const teams = useTeams();
   const codes = useInviteCodes();
-  const teamNames = useTeamNames();
 
   const data = useMemo(() => {
     const all = contacts.data ?? [];
@@ -74,17 +67,11 @@ export default function TeamScreen() {
 
       {(codes.data?.length ?? 0) > 0 ? (
         <Section title="Invite codes">
-          {codes
-            .data!.slice()
-            .sort((a, b) => inviteLabel(a, teamNames).localeCompare(inviteLabel(b, teamNames)))
-            .map((code) => (
-              <InviteCodeCard
-                key={code.code}
-                code={code}
-                label={inviteLabel(code, teamNames)}
-                competitionName={competition.name}
-              />
-            ))}
+          <InviteCodes
+            codes={codes.data!}
+            teams={teams.data ?? []}
+            competitionName={competition.name}
+          />
         </Section>
       ) : null}
 
