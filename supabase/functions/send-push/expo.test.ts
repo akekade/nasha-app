@@ -22,12 +22,18 @@ Deno.test('buildMessages dedupes tokens and marks urgent alerts', () => {
 
 Deno.test('info alerts are quiet', () => {
   const [m] = buildMessages({ ...alert, severity: 'info', body: 'Hi' }, ['t']);
-  assertEquals([m.title, m.sound, m.priority, m.channelId], ['Show delayed', null, 'default', 'alerts']);
+  assertEquals(
+    [m.title, m.sound, m.priority, m.channelId],
+    ['Show delayed', null, 'default', 'alerts'],
+  );
 });
 
 Deno.test('chunk splits into batches of 100', () => {
   const batches = chunk(Array.from({ length: 250 }, (_, i) => i));
-  assertEquals(batches.map((b) => b.length), [100, 100, 50]);
+  assertEquals(
+    batches.map((b) => b.length),
+    [100, 100, 50],
+  );
 });
 
 Deno.test('deadTokens finds unregistered devices by ticket position', () => {

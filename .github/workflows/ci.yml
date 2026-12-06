@@ -82,5 +82,8 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - run: deno check supabase/functions/send-push/index.ts
-      - run: deno test supabase/functions/send-push
+      - name: Typecheck and test send-push
+        working-directory: supabase/functions/send-push
+        run: |
+          deno check index.ts
+          deno test

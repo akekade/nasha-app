@@ -22,8 +22,7 @@ export type ExpoMessage = {
 };
 
 export type ExpoTicket =
-  | { status: 'ok'; id: string }
-  | { status: 'error'; message: string; details?: { error?: string } };
+  { status: 'ok'; id: string } | { status: 'error'; message: string; details?: { error?: string } };
 
 export function buildMessages(alert: AlertPayload, tokens: string[]): ExpoMessage[] {
   const urgent = alert.severity === 'urgent';

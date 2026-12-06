@@ -2,7 +2,14 @@
 // database trigger with the service role key; nobody else may call it.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-import { buildMessages, chunk, deadTokens, EXPO_PUSH_URL, type AlertPayload, type ExpoTicket } from './expo.ts';
+import {
+  buildMessages,
+  chunk,
+  deadTokens,
+  EXPO_PUSH_URL,
+  type AlertPayload,
+  type ExpoTicket,
+} from './expo.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -12,7 +19,8 @@ const json = (status: number, body: unknown) =>
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json(405, { error: 'POST only' });
-  if (req.headers.get('Authorization') !== `Bearer ${SERVICE_ROLE_KEY}`) return json(401, { error: 'Unauthorized' });
+  if (req.headers.get('Authorization') !== `Bearer ${SERVICE_ROLE_KEY}`)
+    return json(401, { error: 'Unauthorized' });
 
   const { alert_id: alertId } = (await req.json().catch(() => ({}))) as { alert_id?: string };
   if (!alertId) return json(400, { error: 'alert_id is required' });
@@ -27,10 +35,15 @@ Deno.serve(async (req) => {
   if (alertError) return json(500, { error: alertError.message });
   if (!alert) return json(404, { error: 'Alert not found' });
 
-  const { data: rows, error: tokenError } = await db.rpc('alert_push_tokens', { p_alert_id: alertId });
+  const { data: rows, error: tokenError } = await db.rpc('alert_push_tokens', {
+    p_alert_id: alertId,
+  });
   if (tokenError) return json(500, { error: tokenError.message });
 
-  const messages = buildMessages(alert, (rows ?? []).map((r: { token: string }) => r.token));
+  const messages = buildMessages(
+    alert,
+    (rows ?? []).map((r: { token: string }) => r.token),
+  );
   let sent = 0;
   const dead: string[] = [];
   for (const batch of chunk(messages)) {
