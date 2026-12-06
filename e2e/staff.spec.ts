@@ -10,12 +10,15 @@ test('a targeted alert reaches only that team, live', async ({ browser }) => {
 
   const director = await signInAs(browser, SEEDED.director);
   await openTab(director, 'Alerts');
-  await director.getByRole('button', { name: 'New' }).filter({ visible: true }).click();
-  await director.getByLabel('Headline').fill(headline);
-  await director.getByLabel('Details').fill('Be in the green room by 4:30 PM.');
-  await director.getByRole('tab', { name: 'Urgent' }).click();
-  await director.getByRole('checkbox', { name: 'Team Laya' }).click();
-  await director.getByRole('button', { name: 'Send alert' }).click();
+  await director
+    .getByRole('button', { name: 'New', exact: true })
+    .filter({ visible: true })
+    .click();
+  await director.getByLabel('Headline', { exact: true }).fill(headline);
+  await director.getByLabel('Details', { exact: true }).fill('Be in the green room by 4:30 PM.');
+  await director.getByRole('tab', { name: 'Urgent', exact: true }).click();
+  await director.getByRole('checkbox', { name: 'Team Laya', exact: true }).click();
+  await director.getByRole('button', { name: 'Send alert', exact: true }).click();
   await expect(visible(director, headline)).toBeVisible();
 
   // Realtime: the already-open Alerts tab updates without a reload.
@@ -33,11 +36,14 @@ test('a liaison reschedules an item with a reason and dancers see the change', a
   const liaison = await signInAs(browser, SEEDED.liaison);
   await openTab(liaison, 'Schedule');
   await visible(liaison, 'Mixer').click();
-  await liaison.getByRole('button', { name: 'Edit' }).filter({ visible: true }).click();
-  await liaison.getByLabel('Start (24h)').fill('19:30');
-  await liaison.getByLabel('Reason').fill('Venue needs extra setup time');
+  await liaison
+    .getByRole('button', { name: 'Edit', exact: true })
+    .filter({ visible: true })
+    .click();
+  await liaison.getByLabel('Start (24h)', { exact: true }).fill('19:30');
+  await liaison.getByLabel('Reason', { exact: true }).fill('Venue needs extra setup time');
   // The default notification priority is Important.
-  await liaison.getByRole('button', { name: 'Save changes' }).click();
+  await liaison.getByRole('button', { name: 'Save changes', exact: true }).click();
   await expect(visible(liaison, 'Venue needs extra setup time')).toBeVisible();
 
   const dancer = await signInAs(browser, SEEDED.dancerLaya);
@@ -50,9 +56,9 @@ test('a liaison reschedules an item with a reason and dancers see the change', a
 test('a director adds a team and a new dancer joins it with the code', async ({ browser }) => {
   const director = await signInAs(browser, SEEDED.director);
   await openTab(director, 'Team');
-  await director.getByRole('button', { name: 'Manage teams and roles' }).click();
-  await director.getByLabel('New team').fill('Team Josh');
-  await director.getByRole('button', { name: 'Add team' }).click();
+  await director.getByRole('button', { name: 'Manage teams and roles', exact: true }).click();
+  await director.getByLabel('New team', { exact: true }).fill('Team Josh');
+  await director.getByRole('button', { name: 'Add team', exact: true }).click();
   await expect(visible(director, 'Team Josh')).toBeVisible();
   await director.goBack();
   const code = await director.getByTestId('invite-code-Dancers · Team Josh').innerText();
@@ -65,9 +71,9 @@ test('a director adds a team and a new dancer joins it with the code', async ({ 
   });
   const page = await context.newPage();
   await signIn(page, `new-dancer-${Date.now()}@nasha.test`);
-  await page.getByLabel('Full name').fill('Meera Joshi');
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await page.getByLabel('Invite code').fill(code);
+  await page.getByLabel('Full name', { exact: true }).fill('Meera Joshi');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByLabel('Invite code', { exact: true }).fill(code);
   await page.getByRole('button', { name: 'Join', exact: true }).click();
   await expect(visible(page, 'Team Josh')).toBeVisible();
   await expect(visible(page, 'Nasha 2027')).toBeVisible();

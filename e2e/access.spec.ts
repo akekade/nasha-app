@@ -27,7 +27,11 @@ test('a dancer sees a moved rehearsal and acknowledges the urgent alert', async 
   await page.goBack();
 
   await openTab(page, 'Alerts');
-  await page.getByRole('button', { name: 'Got it' }).filter({ visible: true }).first().click();
+  await page
+    .getByRole('button', { name: 'Got it', exact: true })
+    .filter({ visible: true })
+    .first()
+    .click();
   await expect(visible(page, 'Acknowledged')).toBeVisible();
 });
 

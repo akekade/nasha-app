@@ -29,12 +29,12 @@ async function readOtp(email: string, since: number): Promise<string> {
 
 export async function signIn(page: Page, email: string) {
   await page.goto('/');
-  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Email', { exact: true }).fill(email);
   const since = Date.now();
-  await page.getByRole('button', { name: 'Email me a code' }).click();
+  await page.getByRole('button', { name: 'Email me a code', exact: true }).click();
   await expect(page.getByText('We sent a 6-digit code')).toBeVisible();
-  await page.getByLabel('Code').fill(await readOtp(email, since));
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByLabel('Code', { exact: true }).fill(await readOtp(email, since));
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 }
 
 /** Signs in a seeded member and waits for the Home tab. */
