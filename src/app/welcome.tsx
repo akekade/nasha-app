@@ -10,7 +10,7 @@ import { Text } from '@/components/Text';
 import { TextField } from '@/components/TextField';
 import { JoinForm } from '@/features/competition/JoinForm';
 import { useMyProfile, useUpdateProfile } from '@/features/profile/api';
-import { supabase } from '@/lib/supabase';
+import { signOut } from '@/lib/session';
 import { spacing } from '@/theme';
 
 /** First run: get the person's name, then join with a code (or start a competition). */
@@ -31,7 +31,7 @@ export default function WelcomeScreen() {
         </Text>
       </View>
       {needsName ? <NameStep /> : <JoinStep />}
-      <Button title="Sign out" variant="ghost" onPress={() => supabase.auth.signOut()} />
+      <Button title="Sign out" variant="ghost" onPress={signOut} />
     </Screen>
   );
 }

@@ -10,7 +10,7 @@ import { Loading } from '@/components/States';
 import { Text } from '@/components/Text';
 import { TextField } from '@/components/TextField';
 import { useMyProfile, useUpdateProfile } from '@/features/profile/api';
-import { supabase } from '@/lib/supabase';
+import { signOut } from '@/lib/session';
 import type { Profile } from '@/lib/types';
 import { useAuth } from '@/providers/AuthProvider';
 
@@ -93,7 +93,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
           onPress={() => router.push('/create-competition')}
         />
       </Section>
-      <Button title="Sign out" variant="danger" onPress={() => supabase.auth.signOut()} />
+      <Button title="Sign out" variant="danger" onPress={signOut} />
     </Screen>
   );
 }
