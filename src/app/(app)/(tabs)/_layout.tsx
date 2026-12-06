@@ -58,6 +58,8 @@ export default function TabsLayout() {
           title: 'Alerts',
           tabBarIcon: tabIcon('alerts'),
           tabBarBadge: unread > 0 ? unread : undefined,
+          // Otherwise screen readers announce the badge first ("1 Alerts").
+          tabBarAccessibilityLabel: unread > 0 ? `Alerts, ${unread} unread urgent` : 'Alerts',
           tabBarBadgeStyle: { backgroundColor: colors.urgent, color: '#FFFFFF' },
         }}
       />

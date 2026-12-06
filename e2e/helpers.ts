@@ -62,7 +62,7 @@ export async function signIn(page: Page, email: string) {
 }
 
 export async function openTab(page: Page, name: 'Home' | 'Schedule' | 'Alerts' | 'Info' | 'Team') {
-  // Prefix match: a tab with a badge is announced as e.g. "Alerts, 1 new".
+  // Prefix match: a tab with a badge is announced as e.g. "Alerts, 1 unread urgent".
   await usable(page, page.getByRole('tab', { name: new RegExp(`^${name}\\b`) })).click();
 }
 
