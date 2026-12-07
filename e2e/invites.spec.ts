@@ -1,4 +1,4 @@
-import { button, expect, openTab, readMail, SEEDED, signIn, test, visible } from './helpers';
+import { button, expect, openTab, readMail, SEEDED, signIn, tap, test, visible } from './helpers';
 
 test('a captain invites dancers by email and they join the team just by signing in', async ({
   signInAs,
@@ -6,7 +6,7 @@ test('a captain invites dancers by email and they join the team just by signing 
 }) => {
   const captain = await signInAs(SEEDED.captain);
   await openTab(captain, 'Team');
-  await button(captain, 'Invite by email').click();
+  await tap(button(captain, 'Invite by email'));
 
   // Pasted the way it comes out of Gmail, with an existing member and a typo.
   const email = `meera.${Date.now()}@gmail.test`;
@@ -15,7 +15,7 @@ test('a captain invites dancers by email and they join the team just by signing 
     .fill(`Meera Joshi <${email.toUpperCase()}>, ${SEEDED.dancerTarang}, oops@`);
   await expect(visible(captain, 'Check these: oops@')).toBeVisible();
   const since = Date.now();
-  await button(captain, 'Send 2 invites').click();
+  await tap(button(captain, 'Send 2 invites'));
   await expect(visible(captain, 'Invite sent')).toBeVisible();
   await expect(visible(captain, 'Already in this competition')).toBeVisible();
 
@@ -30,7 +30,7 @@ test('a captain invites dancers by email and they join the team just by signing 
   await signIn(page, email);
   await expect(visible(page, /^You've been added to Nasha 2027/, false)).toBeVisible();
   await page.getByLabel('Full name', { exact: true }).fill('Meera Joshi');
-  await button(page, 'Continue').click();
+  await tap(button(page, 'Continue'));
   await expect(visible(page, /^Up next/, false)).toBeVisible();
   await openTab(page, 'Team');
   await expect(visible(page, 'Team Tarang')).toBeVisible();

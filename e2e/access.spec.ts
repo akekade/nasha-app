@@ -1,4 +1,4 @@
-import { button, expect, openTab, SEEDED, test, visible } from './helpers';
+import { button, expect, openTab, SEEDED, tap, test, visible } from './helpers';
 
 test("a dancer sees only their own team's schedule and alerts", async ({ signInAs }) => {
   const page = await signInAs(SEEDED.dancerLaya);
@@ -20,12 +20,12 @@ test('a dancer sees a moved rehearsal and acknowledges the urgent alert', async 
 
   await openTab(page, 'Schedule');
   await expect(visible(page, 'Moved from 11:00 AM')).toBeVisible();
-  await visible(page, 'Tech rehearsal: Team Tarang').click();
+  await tap(visible(page, 'Tech rehearsal: Team Tarang'));
   await expect(visible(page, "Lighting rig reset after Team Laya's run")).toBeVisible();
   await page.goBack();
 
   await openTab(page, 'Alerts');
-  await button(page, 'Got it').click();
+  await tap(button(page, 'Got it'));
   await expect(visible(page, 'Acknowledged')).toBeVisible();
 });
 

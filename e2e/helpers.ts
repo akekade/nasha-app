@@ -57,6 +57,18 @@ export function usable(page: Page, locator: Locator): Locator {
   return locator.and(page.locator(':not([inert] *)')).filter({ visible: true }).first();
 }
 
+/**
+ * Clicks a usable element, resolving it again on every attempt. Screens repeat
+ * text (Home lists the next schedule items too), and on a slow machine the tab
+ * being left can still be matched before it is marked inert; a plain click
+ * would then keep waiting on that stale, now-inert copy.
+ */
+export async function tap(locator: Locator) {
+  await expect(async () => {
+    await locator.click({ timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+}
+
 export function visible(page: Page, text: string | RegExp, exact = true): Locator {
   return usable(page, page.getByText(text, { exact }));
 }
@@ -69,15 +81,15 @@ export async function signIn(page: Page, email: string) {
   await page.goto('/');
   await page.getByLabel('Email', { exact: true }).fill(email);
   const since = Date.now();
-  await button(page, 'Email me a code').click();
+  await tap(button(page, 'Email me a code'));
   await expect(visible(page, /^We sent a 6-digit code/, false)).toBeVisible();
   await page.getByLabel('Code', { exact: true }).fill(await readOtp(email, since));
-  await button(page, 'Sign in').click();
+  await tap(button(page, 'Sign in'));
 }
 
 export async function openTab(page: Page, name: 'Home' | 'Schedule' | 'Alerts' | 'Info' | 'Team') {
   // Prefix match: a tab with a badge is announced as e.g. "Alerts, 1 unread urgent".
-  await usable(page, page.getByRole('tab', { name: new RegExp(`^${name}\\b`) })).click();
+  await tap(usable(page, page.getByRole('tab', { name: new RegExp(`^${name}\\b`) })));
 }
 
 type Scheme = 'light' | 'dark';
