@@ -227,7 +227,8 @@ function InvitationList() {
             ) : (
               <Button
                 title="Withdraw"
-                variant="ghost"
+                variant="secondary"
+                compact
                 onPress={() =>
                   confirmDestructive(`Withdraw the invitation for ${i.email}?`, 'Withdraw', () =>
                     withdraw.mutate(i.id),
