@@ -11,14 +11,17 @@ import { TextField } from '@/components/TextField';
 import { JoinForm } from '@/features/competition/JoinForm';
 import { useMyProfile, useUpdateProfile } from '@/features/profile/api';
 import { signOut } from '@/lib/session';
+import { useCompetitions } from '@/providers/CompetitionProvider';
 import { spacing } from '@/theme';
 
 /** First run: get the person's name, then join with a code (or start a competition). */
 export default function WelcomeScreen() {
   const profile = useMyProfile();
+  const { memberships } = useCompetitions();
 
   if (profile.isPending) return <Loading />;
   const needsName = !profile.data?.full_name.trim();
+  const invitedTo = memberships[0]?.competition.name;
 
   return (
     <Screen edges={['top', 'bottom']}>
@@ -26,8 +29,8 @@ export default function WelcomeScreen() {
         <Text variant="title">Welcome</Text>
         <Text color="textMuted">
           {needsName
-            ? 'First, tell us your name so your team and the board know who you are.'
-            : 'Enter the invite code from your captain, liaison or director.'}
+            ? `${invitedTo ? `You've been added to ${invitedTo}. ` : ''}First, tell us your name so your team and the board know who you are.`
+            : 'Enter the invite code from your captain, liaison or director. If you were invited by email, sign in with that address instead.'}
         </Text>
       </View>
       {needsName ? <NameStep /> : <JoinStep />}

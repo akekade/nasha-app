@@ -26,6 +26,7 @@ const ICONS = {
   swap: { ios: 'arrow.left.arrow.right', android: 'swap_horiz', web: 'swap_horiz' },
   person: { ios: 'person.crop.circle', android: 'account_circle', web: 'account_circle' },
   trash: { ios: 'trash', android: 'delete', web: 'delete' },
+  mail: { ios: 'envelope.fill', android: 'mail', web: 'mail' },
 } as const satisfies Record<string, SymbolViewProps['name']>;
 
 export type IconName = keyof typeof ICONS;

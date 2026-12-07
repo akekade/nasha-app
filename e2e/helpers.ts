@@ -10,9 +10,17 @@ import {
 const MAILPIT = 'http://127.0.0.1:54324';
 
 type MailpitMessage = { ID: string; Created: string; To: { Address: string }[] };
+export type Mail = { subject: string; text: string };
 
-/** Polls the local Mailpit inbox for the newest sign-in code sent to exactly `email` after `since`. */
-async function readOtp(email: string, since: number): Promise<string> {
+/**
+ * Polls the local Mailpit inbox for the newest email sent to exactly `email`
+ * after `since` that satisfies `accept`.
+ */
+export async function readMail(
+  email: string,
+  since: number,
+  accept: (mail: Mail) => boolean = () => true,
+): Promise<Mail> {
   const deadline = Date.now() + 20_000;
   while (Date.now() < deadline) {
     const res = await fetch(
@@ -22,17 +30,23 @@ async function readOtp(email: string, since: number): Promise<string> {
     const fresh = messages
       .filter((m) => m.To.some((t) => t.Address.toLowerCase() === email.toLowerCase()))
       .filter((m) => new Date(m.Created).getTime() >= since - 2_000)
-      .sort((a, b) => b.Created.localeCompare(a.Created))[0];
-    if (fresh) {
-      const msg = (await (await fetch(`${MAILPIT}/api/v1/message/${fresh.ID}`)).json()) as {
+      .sort((a, b) => b.Created.localeCompare(a.Created));
+    for (const m of fresh) {
+      const msg = (await (await fetch(`${MAILPIT}/api/v1/message/${m.ID}`)).json()) as {
+        Subject: string;
         Text: string;
       };
-      const code = /\b(\d{6})\b/.exec(msg.Text)?.[1];
-      if (code) return code;
+      const mail = { subject: msg.Subject, text: msg.Text };
+      if (accept(mail)) return mail;
     }
     await new Promise((r) => setTimeout(r, 500));
   }
-  throw new Error(`No sign-in code arrived for ${email}`);
+  throw new Error(`No matching email arrived for ${email}`);
+}
+
+async function readOtp(email: string, since: number): Promise<string> {
+  const mail = await readMail(email, since, (m) => /\b\d{6}\b/.test(m.text));
+  return /\b(\d{6})\b/.exec(mail.text)![1];
 }
 
 /**
@@ -41,6 +55,18 @@ async function readOtp(email: string, since: number): Promise<string> {
  */
 export function usable(page: Page, locator: Locator): Locator {
   return locator.and(page.locator(':not([inert] *)')).filter({ visible: true }).first();
+}
+
+/**
+ * Clicks a usable element, resolving it again on every attempt. Screens repeat
+ * text (Home lists the next schedule items too), and on a slow machine the tab
+ * being left can still be matched before it is marked inert; a plain click
+ * would then keep waiting on that stale, now-inert copy.
+ */
+export async function tap(locator: Locator) {
+  await expect(async () => {
+    await locator.click({ timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
 }
 
 export function visible(page: Page, text: string | RegExp, exact = true): Locator {
@@ -55,15 +81,15 @@ export async function signIn(page: Page, email: string) {
   await page.goto('/');
   await page.getByLabel('Email', { exact: true }).fill(email);
   const since = Date.now();
-  await button(page, 'Email me a code').click();
+  await tap(button(page, 'Email me a code'));
   await expect(visible(page, /^We sent a 6-digit code/, false)).toBeVisible();
   await page.getByLabel('Code', { exact: true }).fill(await readOtp(email, since));
-  await button(page, 'Sign in').click();
+  await tap(button(page, 'Sign in'));
 }
 
 export async function openTab(page: Page, name: 'Home' | 'Schedule' | 'Alerts' | 'Info' | 'Team') {
   // Prefix match: a tab with a badge is announced as e.g. "Alerts, 1 unread urgent".
-  await usable(page, page.getByRole('tab', { name: new RegExp(`^${name}\\b`) })).click();
+  await tap(usable(page, page.getByRole('tab', { name: new RegExp(`^${name}\\b`) })));
 }
 
 type Scheme = 'light' | 'dark';

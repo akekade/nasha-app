@@ -1,4 +1,4 @@
-import { openTab, SEEDED, test, visible } from './helpers';
+import { button, openTab, SEEDED, tap, test, visible } from './helpers';
 
 // Not assertions: a visual tour of every tab, light and dark, for review in CI artifacts.
 for (const scheme of ['light', 'dark'] as const) {
@@ -19,9 +19,16 @@ for (const scheme of ['light', 'dark'] as const) {
         await shot(tab.toLowerCase());
       }
       await openTab(page, 'Info');
-      await visible(page, 'Competition day workflow').click();
+      await tap(visible(page, 'Competition day workflow'));
       await page.waitForTimeout(500);
       await shot('info-page');
+      if (who === 'director') {
+        await page.goBack();
+        await openTab(page, 'Team');
+        await tap(button(page, 'Invite by email'));
+        await page.waitForTimeout(800);
+        await shot('invite');
+      }
     });
   }
 }

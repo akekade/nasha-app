@@ -6,6 +6,7 @@
 --   captain@nasha.test    - Captain, Team Tarang
 --   dancer@nasha.test     - Dancer, Team Tarang
 --   dancer2@nasha.test    - Dancer, Team Laya
+--   invited@nasha.test    - Not signed up yet; invited by email to Team Laya
 
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -126,3 +127,9 @@ insert into public.info_pages (competition_id, category, title, body, sort_order
   ('22222222-2222-4222-8222-000000000001', 'faq', 'What to expect',
    E'**How long is the show?** About 3.5 hours with one intermission.\n\n**Can family watch tech?** No, tech rehearsals are closed.\n\n**Where do I get updates?** Right here. Turn on notifications so you never miss a schedule change.',
    4, false);
+
+-- A pending email invitation: sign in as invited@nasha.test to see the invited
+-- first run (no code; straight into Team Laya after giving a name).
+insert into public.invitations (competition_id, email, role, team_id, invited_by, emailed_at) values
+  ('22222222-2222-4222-8222-000000000001', 'invited@nasha.test', 'dancer',
+   '33333333-3333-4333-8333-000000000002', '11111111-1111-4111-8111-000000000001', now());

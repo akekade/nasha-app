@@ -13,6 +13,7 @@ export type ScheduleChange = Tables<'schedule_changes'>;
 export type Alert = Tables<'alerts'>;
 export type InfoPage = Tables<'info_pages'>;
 export type InviteCode = Tables<'invite_codes'>;
+export type Invitation = Tables<'invitations'>;
 
 export const STAFF_ROLES = [
   'director',

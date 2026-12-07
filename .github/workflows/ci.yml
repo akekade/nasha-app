@@ -82,8 +82,11 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Typecheck and test send-push
-        working-directory: supabase/functions/send-push
+      - name: Typecheck and test every Edge Function
+        working-directory: supabase/functions
         run: |
-          deno check index.ts
-          deno test
+          for dir in */; do
+            echo "::group::$dir"
+            (cd "$dir" && deno check index.ts && deno test)
+            echo "::endgroup::"
+          done

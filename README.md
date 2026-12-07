@@ -10,7 +10,9 @@ workflow, mixer rules, after-party rules and what to expect.
 
 ## Features
 
-- **Multi-competition**: any host can run a competition; people join with an invite code.
+- **Multi-competition**: any host can run a competition.
+- **Email invites**: paste a team's roster (Gmail, Outlook, any address); each person gets an
+  email and joins the right team just by signing in with that address. Invite codes work too.
 - **Roles**: director, board, liaison, production, captain, dancer - enforced by Postgres
   row-level security, not just the UI.
 - **Per-team schedule** with change history ("moved 2:00 PM -> 2:30 PM") and live updates.
@@ -42,14 +44,15 @@ npm run web             # or: npm run android / npm run ios
 
 Sign in with any seeded account; the 6-digit code arrives in Mailpit at http://127.0.0.1:54324.
 
-| Email                   | Role                    |
-| ----------------------- | ----------------------- |
-| `director@nasha.test`   | Director                |
-| `liaison@nasha.test`    | Liaison for Team Tarang |
-| `production@nasha.test` | Production              |
-| `captain@nasha.test`    | Captain, Team Tarang    |
-| `dancer@nasha.test`     | Dancer, Team Tarang     |
-| `dancer2@nasha.test`    | Dancer, Team Laya       |
+| Email                   | Role                                             |
+| ----------------------- | ------------------------------------------------ |
+| `director@nasha.test`   | Director                                         |
+| `liaison@nasha.test`    | Liaison for Team Tarang                          |
+| `production@nasha.test` | Production                                       |
+| `captain@nasha.test`    | Captain, Team Tarang                             |
+| `dancer@nasha.test`     | Dancer, Team Tarang                              |
+| `dancer2@nasha.test`    | Dancer, Team Laya                                |
+| `invited@nasha.test`    | Invited by email to Team Laya, not signed up yet |
 
 New accounts join with invite codes: `NASHAB` (board), `TARANG` / `LAYAAA` (dancers), `TARCAP` / `LAYCAP` (captains).
 
@@ -60,7 +63,17 @@ anything a role is not allowed to:
 
 - **Board** (director, board, liaison, production) see everything in their competition and publish schedule items, alerts and info pages. Only directors manage teams, roles and liaison assignments.
 - **Captains and dancers** see content whose audience matches their role and team, contact details for the board and their own teammates, and (captains) their team's dancer invite code.
+- **Invitations**: directors invite any role; other board members invite captains and dancers; captains invite dancers to their own team.
 - Every time or location change is logged with a reason; rescheduling can alert exactly the people affected.
+
+## Email (sign-in codes and invites)
+
+Locally every email lands in Mailpit (http://127.0.0.1:54324). To deliver to real inboxes on a hosted project:
+
+1. Set up custom SMTP in the Supabase dashboard (Authentication > Emails > SMTP), for example with Resend, Postmark or SendGrid. The built-in sender only reaches your own team's addresses and is heavily rate limited.
+2. Raise the email rate limit (Authentication > Rate Limits) to cover a full roster, since every invite and sign-in code is one email.
+3. Copy `supabase/templates/otp.html` and `invite.html` into the dashboard templates (Magic link, Confirm signup, Invite user), or push them with `npx supabase config push`.
+4. Deploy the invite function: `npx supabase functions deploy send-invites`.
 
 ## Push notifications
 

@@ -21,7 +21,7 @@ const byRole = (a: Contact, b: Contact) => ROLE_ORDER.indexOf(a.role) - ROLE_ORD
 
 export default function TeamScreen() {
   const userId = useUserId();
-  const { competition, isStaff, isDirector, teamId, teamName } = useActive();
+  const { competition, role, isStaff, isDirector, teamId, teamName } = useActive();
   const contacts = useContacts();
   const teams = useTeams();
   const codes = useInviteCodes();
@@ -64,6 +64,14 @@ export default function TeamScreen() {
           onPress={() => router.push('/manage')}
         />
       ) : null}
+      {isStaff || role === 'captain' ? (
+        <Button
+          title="Invite by email"
+          icon="mail"
+          variant={isDirector ? 'secondary' : 'primary'}
+          onPress={() => router.push('/invite')}
+        />
+      ) : null}
 
       {(codes.data?.length ?? 0) > 0 ? (
         <Section title="Invite codes">
@@ -90,7 +98,9 @@ export default function TeamScreen() {
                   {liaisons.length > 0 ? liaisons.map((l) => l.name).join(', ') : 'not assigned'}
                 </Text>
                 {members.length === 0 ? (
-                  <Text color="textMuted">No members yet. Share the team&apos;s invite codes.</Text>
+                  <Text color="textMuted">
+                    No members yet. Invite them by email or share the team&apos;s codes.
+                  </Text>
                 ) : (
                   members.map((m) => (
                     <View key={m.userId} style={styles.member}>
