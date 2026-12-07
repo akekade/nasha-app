@@ -51,6 +51,8 @@ export function CompetitionProvider({ children }: { children: ReactNode }) {
     queryKey: membershipsQueryKey(userId),
     enabled: !!userId,
     queryFn: async (): Promise<MyMembership[]> => {
+      // Email invitations for this address become memberships before we list them.
+      unwrap(await supabase.rpc('claim_invitations'));
       const rows = unwrap(
         await supabase
           .from('memberships')

@@ -292,6 +292,11 @@
           "subject": "Your Nasha sign-in code",
           "content_path": "./supabase/templates/otp.html",
         },
+        // Sent by the send-invites function; details come from the invite's metadata.
+        "invite": {
+          "subject": "You're invited to {{ .Data.competition_name }}",
+          "content_path": "./supabase/templates/invite.html",
+        },
       },
 
       // Uncomment to customize notification email template

@@ -31,6 +31,7 @@ export default function AppLayout() {
       <Stack.Screen name="info/[id]" options={{ title: '' }} />
       <Stack.Screen name="info/edit" options={{ presentation: 'modal', title: 'Info page' }} />
       <Stack.Screen name="manage" options={{ title: 'Manage competition' }} />
+      <Stack.Screen name="invite" options={{ title: 'Invite by email' }} />
       <Stack.Screen name="profile" options={{ title: 'Your profile' }} />
       <Stack.Screen
         name="competitions"

@@ -6,13 +6,15 @@ import { useUserId } from '@/providers/AuthProvider';
 
 export const profileKey = (userId: string) => ['profile', userId] as const;
 
+export const profileQuery = (userId: string) => ({
+  queryKey: profileKey(userId),
+  queryFn: async () =>
+    unwrap(await supabase.from('profiles').select('*').eq('id', userId).single()),
+});
+
 export function useMyProfile() {
   const userId = useUserId();
-  return useQuery({
-    queryKey: profileKey(userId),
-    queryFn: async () =>
-      unwrap(await supabase.from('profiles').select('*').eq('id', userId).single()),
-  });
+  return useQuery(profileQuery(userId));
 }
 
 export type ProfileUpdate = Pick<Profile, 'full_name' | 'phone' | 'discord_handle'>;

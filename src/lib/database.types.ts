@@ -228,6 +228,65 @@ export type Database = {
           },
         ];
       };
+      invitations: {
+        Row: {
+          accepted_at: string | null;
+          competition_id: string;
+          created_at: string;
+          email: string;
+          emailed_at: string | null;
+          id: string;
+          invited_by: string | null;
+          role: Database['public']['Enums']['member_role'];
+          team_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          accepted_at?: string | null;
+          competition_id: string;
+          created_at?: string;
+          email: string;
+          emailed_at?: string | null;
+          id?: string;
+          invited_by?: string | null;
+          role: Database['public']['Enums']['member_role'];
+          team_id?: string | null;
+        };
+        Update: {
+          accepted_at?: string | null;
+          competition_id?: string;
+          created_at?: string;
+          email?: string;
+          emailed_at?: string | null;
+          id?: string;
+          invited_by?: string | null;
+          role?: Database['public']['Enums']['member_role'];
+          team_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'invitations_competition_id_fkey';
+            columns: ['competition_id'];
+            isOneToOne: false;
+            referencedRelation: 'competitions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'invitations_invited_by_fkey';
+            columns: ['invited_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'invitations_team_id_competition_id_fkey';
+            columns: ['team_id', 'competition_id'];
+            isOneToOne: false;
+            referencedRelation: 'teams';
+            referencedColumns: ['id', 'competition_id'];
+          },
+        ];
+      };
       invite_codes: {
         Row: {
           code: string;
@@ -583,6 +642,10 @@ export type Database = {
           user_id: string;
         }[];
       };
+      can_invite: {
+        Args: { comp: string; p_role: Database['public']['Enums']['member_role']; p_team: string };
+        Returns: boolean;
+      };
       can_see: {
         Args: {
           comp: string;
@@ -592,6 +655,7 @@ export type Database = {
         Returns: boolean;
       };
       can_view_profile: { Args: { target: string }; Returns: boolean };
+      claim_invitations: { Args: Record<PropertyKey, never>; Returns: number };
       create_competition: {
         Args: {
           p_ends_on?: string;
@@ -602,6 +666,19 @@ export type Database = {
           p_venue_name?: string;
         };
         Returns: string;
+      };
+      create_invitations: {
+        Args: {
+          p_competition_id: string;
+          p_emails: string[];
+          p_role: Database['public']['Enums']['member_role'];
+          p_team_id?: string;
+        };
+        Returns: {
+          email: string;
+          invitation_id: string;
+          status: string;
+        }[];
       };
       generate_invite_code: { Args: Record<PropertyKey, never>; Returns: string };
       is_director: { Args: { comp: string }; Returns: boolean };
